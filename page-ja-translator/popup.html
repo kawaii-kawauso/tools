@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 280px; font: 13px system-ui, sans-serif; margin: 12px; }
+  label { display: block; margin: 8px 0; }
+  select, textarea { width: 100%; box-sizing: border-box; }
+  textarea { height: 5em; font: 12px ui-monospace, monospace; }
+  button { width: 100%; padding: 6px; margin-top: 6px; }
+  #host { font-weight: bold; word-break: break-all; }
+  #status { color: #555; margin-top: 4px; }
+  #status.err, .warn { color: #b00020; }
+  details { margin-top: 8px; }
+  [hidden] { display: none; }
+</style>
+<div>このサイト: <span id="host">-</span></div>
+<label><input type="checkbox" id="siteAuto"> このサイトを開いたら自動で翻訳する</label>
+<button id="toggle">今すぐ翻訳 / 原文に戻す</button>
+<div id="status"></div>
+<label>翻訳に使う
+  <select id="engine">
+    <option value="builtin">Chrome内蔵（端末内で翻訳・外部に送らない）</option>
+    <option value="google">Google翻訳（文字列をGoogleへ送る）</option>
+  </select>
+</label>
+<div class="warn" id="googleWarn" hidden>画面の文字がGoogleに送られます。社内ページや個人情報が出るページでは使わないでください。</div>
+<details>
+  <summary>細かい設定</summary>
+  <label><input type="checkbox" id="translateAttributes"> 入力欄の案内文・ツールチップも訳す</label>
+  <label>自動で翻訳するサイト（1行に1つ。サブドメインも含む）<textarea id="sites"></textarea></label>
+  <label>そのまま残す言葉（文字列全体が一致したら訳さない）<textarea id="keep"></textarea></label>
+  <label>自分で決めた訳（原文=訳 を1行に1つ）<textarea id="dict"></textarea></label>
+  <label>訳さない場所（CSSセレクタを1行に1つ）<textarea id="skipSelectors"></textarea></label>
+  <button id="clearCache">覚えた訳を消す</button>
+</details>
+<button id="editShortcuts">ショートカットを変更（既定 Alt+Shift+Y）</button>
+<script src="defaults.js"></script>
+<script src="popup.js"></script>

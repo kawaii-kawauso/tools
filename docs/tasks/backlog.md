@@ -2,6 +2,11 @@
 
 ## 進行中
 
+### 画面の文言を日本語にする拡張
+- [x] #14 海外サイト（Cloudflare、GitHubなど）の画面の文言だけを日本語にするChrome拡張を作る → [page-ja-translator/README.md](../../page-ja-translator/README.md)
+- [ ] #15 実機のChromeで、内蔵の翻訳APIがコンテンツスクリプトから使えること、初回のモデルダウンロードが通ることを確かめる（人の確認が前提） → [page-ja-translator/content.js](../../page-ja-translator/content.js)
+- [ ] #16 実際のCloudflareダッシュボードとGitHubで、訳さない場所の過不足と、画面の崩れがないことを確かめる（人の確認が前提） → [page-ja-translator/defaults.js](../../page-ja-translator/defaults.js)
+
 ### Twitchコメント読み上げ拡張
 - [x] #1 Twitchの配信ページでコメントを読み上げるChrome拡張を作る → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
 - [ ] #2 実際の配信で、読み上げとゲーム・配信ソフトへの負荷を確かめる（人の確認が前提） → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
