@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS = {
   keep: "Cloudflare\nWorkers\nPages\nR2\nD1\nKV\nZero Trust\nDNS\nSSL/TLS\nAPI",
   // 自分で決めた訳（「原文=訳」を1行に1つ。文字列全体が一致したときに使う）
   dict: "Account home=アカウントのホーム\nQuick search...=クイック検索...",
-  // placeholder / title / aria-label も訳す
+  // placeholder / title も訳す
   translateAttributes: true,
   // 訳さない場所（CSSセレクタを1行に1つ）。コード・差分・コミットIDなど、崩れると困る所
   skipSelectors: [
@@ -21,6 +21,24 @@ const DEFAULT_SETTINGS = {
 
 function settingLines(value) {
   return String(value ?? "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+}
+
+// "https://github.com/foo" や "*.github.com" と書かれても、ホスト名として比べる
+function normalizeSite(line) {
+  return line.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/^\*\./, "").split(/[/:?#]/)[0];
+}
+
+// host が sites のどれかと同じか、そのサブドメインなら一致した行を返す
+function matchingSites(host, sites) {
+  host = String(host || "").toLowerCase();
+  return settingLines(sites).filter((line) => {
+    const s = normalizeSite(line);
+    return !!s && (host === s || host.endsWith("." + s));
+  });
+}
+
+function siteMatches(host, sites) {
+  return matchingSites(host, sites).length > 0;
 }
 
 function parseDict(value) {

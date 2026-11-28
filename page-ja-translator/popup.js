@@ -3,66 +3,90 @@ const TEXT_KEYS = ["sites", "keep", "dict", "skipSelectors"];
 let tab = null;
 let host = "";
 
-function hostOf(url) {
+function showError(msg) {
+  $("saveError").textContent = msg;
+  $("saveError").hidden = !msg;
+}
+
+async function save(obj) {
   try {
-    const u = new URL(url);
-    return /^https?:$/.test(u.protocol) ? u.hostname.toLowerCase() : "";
-  } catch { return ""; }
+    await chrome.storage.sync.set(obj);
+    showError("");
+  } catch (e) {
+    // 同期ストレージは1項目8KBまで。超えると保存されない
+    showError(`保存できませんでした（${e.message}）。長すぎる項目を短くしてください`);
+  }
+}
+
+async function ask(msg) {
+  if (!tab?.id) return null;
+  try { return await chrome.tabs.sendMessage(tab.id, msg); } catch { return null; }
 }
 
 async function refreshStatus() {
-  if (!tab?.id || !host) { $("status").textContent = "このページでは使えません"; return; }
-  try {
-    const s = await chrome.tabs.sendMessage(tab.id, { type: "status" });
-    $("status").className = s.error ? "err" : "";
-    $("status").textContent = s.error || (s.active ? `翻訳中（${s.translated}か所）` : "原文のまま");
-  } catch {
-    $("status").textContent = "ページを再読み込みすると使えます";
+  const s = await ask({ type: "status" });
+  // タブのURLを読む権限は持たないので、ホスト名はページ側の拡張に教えてもらう
+  host = s?.host || "";
+  $("host").textContent = host || "（対象外のページ）";
+  $("siteAuto").disabled = !host;
+  const { sites } = await chrome.storage.sync.get({ sites: DEFAULT_SETTINGS.sites });
+  $("siteAuto").checked = !!host && siteMatches(host, sites);
+  if (!s) {
+    $("status").className = "";
+    $("status").textContent = "このページでは使えません（使えるはずのページなら再読み込みしてください）";
+    return;
   }
+  $("status").className = s.error ? "err" : "";
+  $("status").textContent = s.error || (s.active ? `翻訳中（${s.translated}か所）` : "原文のまま");
 }
 
 async function load() {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  host = hostOf(tab?.url || "");
-  $("host").textContent = host || "（対象外のページ）";
   const s = await chrome.storage.sync.get(DEFAULT_SETTINGS);
   for (const k of TEXT_KEYS) $(k).value = s[k];
   $("engine").value = s.engine;
   $("translateAttributes").checked = s.translateAttributes;
-  $("siteAuto").checked = !!host && settingLines(s.sites).map((x) => x.toLowerCase()).includes(host);
-  $("siteAuto").disabled = !host;
   $("googleWarn").hidden = s.engine !== "google";
-  refreshStatus();
+  await refreshStatus();
 }
 
-// 同期ストレージは書き込み回数に上限があるので、変更が確定したとき（change）だけ保存する
-for (const k of TEXT_KEYS) $(k).addEventListener("change", () => chrome.storage.sync.set({ [k]: $(k).value }));
+// 入力のたびに書くと同期ストレージの書き込み上限に当たるので、止まってから少し待って保存する。
+// 閉じる直前の入力も落とさないよう、change と画面を閉じるときにもすぐ保存する
+const timers = {};
+for (const k of TEXT_KEYS) {
+  const flush = () => { clearTimeout(timers[k]); timers[k] = 0; save({ [k]: $(k).value }); };
+  $(k).addEventListener("input", () => { clearTimeout(timers[k]); timers[k] = setTimeout(flush, 600); });
+  $(k).addEventListener("change", flush);
+  addEventListener("pagehide", () => { if (timers[k]) flush(); });
+}
 $("engine").addEventListener("change", () => {
   $("googleWarn").hidden = $("engine").value !== "google";
-  chrome.storage.sync.set({ engine: $("engine").value });
+  save({ engine: $("engine").value });
 });
-$("translateAttributes").addEventListener("change", () =>
-  chrome.storage.sync.set({ translateAttributes: $("translateAttributes").checked }));
+$("translateAttributes").addEventListener("change", () => save({ translateAttributes: $("translateAttributes").checked }));
 
 $("siteAuto").addEventListener("change", async () => {
   const { sites } = await chrome.storage.sync.get({ sites: "" });
-  let list = settingLines(sites).filter((x) => x.toLowerCase() !== host);
+  // OFFにするときは、このサイトに当たる行（親ドメインの行も）をすべて外す
+  const hits = new Set(matchingSites(host, sites));
+  const list = settingLines(sites).filter((x) => !hits.has(x));
   if ($("siteAuto").checked) list.push(host);
-  const value = list.join("\n");
-  $("sites").value = value;
-  await chrome.storage.sync.set({ sites: value });
+  if (!$("siteAuto").checked && hits.size) {
+    $("siteNote").textContent = `外した行: ${[...hits].join(", ")}`;
+  }
+  $("sites").value = list.join("\n");
+  await save({ sites: $("sites").value });
   setTimeout(refreshStatus, 300);
 });
 
 $("toggle").addEventListener("click", async () => {
-  if (!tab?.id) return;
-  try { await chrome.tabs.sendMessage(tab.id, { type: "toggle" }); } catch { /* 下で案内 */ }
+  await ask({ type: "toggle" });
   setTimeout(refreshStatus, 300);
 });
 
 $("clearCache").addEventListener("click", async () => {
   await chrome.storage.local.clear();
-  $("clearCache").textContent = "消しました（ページの再読み込みで反映）";
+  $("clearCache").textContent = "消しました";
 });
 
 $("editShortcuts").addEventListener("click", () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" }));
