@@ -12,6 +12,10 @@ let bouyomiSent = false;
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "speak") enqueue(msg.text);
   if (msg.type === "stop") stopAll(true);
+  if (msg.type === "setEnabled") {
+    setEnabled(msg.enabled).then(() => sendResponse());
+    return true;
+  }
   if (msg.type === "test") {
     loadSettings().then((s) => say(msg.text, s)).then(sendResponse);
     return true;
@@ -26,10 +30,15 @@ async function handleCommand(command) {
   if (command === "stop-reading") stopAll(true);
   if (command === "toggle-reading") {
     const s = await loadSettings();
-    if (s.enabled) stopAll(true);
-    await chrome.storage.sync.set({ enabled: !s.enabled });
+    await setEnabled(!s.enabled);
     announce(s.enabled ? "読み上げオフ" : "読み上げオン", s);
   }
+}
+
+// OFFは保存を待たずに先に止める。保存の反映を待つ間に鳴り始めた分は、onChangedのstopAll(false)が止める
+async function setEnabled(enabled) {
+  if (!enabled) stopAll(true);
+  await chrome.storage.sync.set({ enabled: Boolean(enabled) });
 }
 
 async function loadSettings() {

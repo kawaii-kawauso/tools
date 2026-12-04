@@ -38,7 +38,7 @@
       "suggested_key": {
         "default": "Ctrl+Shift+8"
       },
-      "description": "読んでいるコメントと待ちを止める",
+      "description": "読んでいるコメントと待ちを飛ばす（読み上げはONのまま）",
       "global": true
     }
   },

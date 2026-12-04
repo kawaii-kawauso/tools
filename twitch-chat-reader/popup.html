@@ -6,11 +6,15 @@
   input[type=range], select, textarea { width: 100%; box-sizing: border-box; }
   textarea { height: 4em; }
   button { width: 100%; padding: 6px; margin-top: 8px; }
-  #shortcuts { color: #555; margin-top: 8px; }
+  .toggle { margin: 0 0 4px; padding: 10px; font-size: 14px; font-weight: bold; }
+  .toggle.off { background: #fde7e9; }
+  #shortcuts { color: #555; margin-top: 8px; white-space: pre-line; }
+  #offNote { color: #b00020; margin-bottom: 4px; }
   #testResult { color: #b00020; margin-top: 4px; }
   [hidden] { display: none; }
 </style>
-<label><input type="checkbox" id="enabled"> 読み上げる</label>
+<button id="toggle" class="toggle" disabled>読み込み中…</button>
+<div id="offNote" hidden>いまは停止中。コメントは読みません</div>
 <label><input type="checkbox" id="readName"> 名前も読む</label>
 <label><input type="checkbox" id="ignoreCommands"> 「!」で始まるコマンドを読まない</label>
 <label><input type="checkbox" id="ignoreBroadcaster"> 配信者本人のコメントを読まない</label>
@@ -25,7 +29,6 @@
 <label>読むチャンネル（1行に1つ。空なら全部）<textarea id="channels"></textarea></label>
 <button id="test">試しに読む</button>
 <div id="testResult"></div>
-<button id="stop">読み上げを止める</button>
 <div id="shortcuts"></div>
 <button id="editShortcuts">ショートカットを変更</button>
 <script src="defaults.js"></script>

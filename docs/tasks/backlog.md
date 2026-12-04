@@ -16,3 +16,4 @@
 - [ ] #11 実際のTwitchとPCで確かめる：ゲーム操作中にショートカットが効くか、/meでエモートを含むコメントの消し方、配信者ダッシュボードでの接続（人の確認が前提） → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
 - [x] #12 読み上げ先に棒読みちゃん（HTTP連携）を選べるようにする → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
 - [ ] #13 実際の棒読みちゃんで、ショートカットの停止（/Clear・/Skip）が効くか確かめる（人の確認が前提） → [twitch-chat-reader/background.js](../../twitch-chat-reader/background.js)
+- [x] #14 設定画面の「読み上げを止める」が今の1件を飛ばすだけで、次のコメントからまた読んでいたのを、押したらOFF・もう一度で再開するボタンに直す → [twitch-chat-reader/popup.js](../../twitch-chat-reader/popup.js)

@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
-const FIELDS = Object.keys(DEFAULT_SETTINGS);
+// enabledはチェックボックスではなく上のボタンで切り替える
+const FIELDS = Object.keys(DEFAULT_SETTINGS).filter((key) => key !== "enabled");
 // 同期ストレージは書き込みが毎分120回までなので、文字入力は打ち終わりを待ってから保存する
 const TEXT_SAVE_DELAY_MS = 400;
 
@@ -14,13 +15,22 @@ function showEngineFields() {
   for (const el of document.querySelectorAll(".bouyomi")) el.hidden = engine !== "bouyomi";
 }
 
+// ボタンの文字は「押すと何が起きるか」。いまOFFなら、押すと再開する
+function showEnabled(enabled) {
+  $("toggle").textContent = enabled ? "読み上げを止める" : "読み上げを再開する";
+  $("toggle").classList.toggle("off", !enabled);
+  $("offNote").hidden = enabled;
+  $("toggle").dataset.enabled = String(enabled);
+  $("toggle").disabled = false;
+}
+
 async function showShortcuts() {
   const commands = await chrome.commands.getAll();
-  const label = { "toggle-reading": "ON/OFF", "stop-reading": "止める" };
+  const label = { "toggle-reading": "ON/OFF", "stop-reading": "今の1件を飛ばす" };
   $("shortcuts").textContent = commands
     .filter((c) => label[c.name])
     .map((c) => `${label[c.name]}: ${c.shortcut || "未設定"}`)
-    .join("　");
+    .join("\n");
 }
 
 async function init() {
@@ -29,6 +39,7 @@ async function init() {
     $("voiceName").add(new Option(v.voiceName, v.voiceName));
   }
   const s = { ...DEFAULT_SETTINGS, ...(await chrome.storage.sync.get(null)) };
+  showEnabled(s.enabled);
   for (const key of FIELDS) {
     const el = $(key);
     if (el.type === "checkbox") el.checked = s[key];
@@ -63,6 +74,14 @@ $("test").addEventListener("click", async () => {
   const result = await chrome.runtime.sendMessage({ type: "test", text: "テストです。コメントをこの声で読み上げます" });
   if (!result?.ok) $("testResult").textContent = result?.error ?? "読み上げに失敗しました";
 });
-$("stop").addEventListener("click", () => chrome.runtime.sendMessage({ type: "stop" }));
+$("toggle").addEventListener("click", () => {
+  const next = $("toggle").dataset.enabled !== "true";
+  showEnabled(next);
+  chrome.runtime.sendMessage({ type: "setEnabled", enabled: next });
+});
+// 設定画面を開いたままショートカットで切り替えたときも、ボタンの表示を合わせる
+chrome.storage.onChanged.addListener((changes) => {
+  if ("enabled" in changes) showEnabled(changes.enabled.newValue ?? DEFAULT_SETTINGS.enabled);
+});
 $("editShortcuts").addEventListener("click", () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" }));
 init();
