@@ -12,6 +12,10 @@ let bouyomiSent = false;
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "speak") enqueue(msg.text);
   if (msg.type === "stop") stopAll(true);
+  if (msg.type === "setEnabled") {
+    setEnabled(msg.enabled).then(() => sendResponse());
+    return true;
+  }
   if (msg.type === "test") {
     loadSettings().then((s) => say(msg.text, s)).then(sendResponse);
     return true;
@@ -20,16 +24,41 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 chrome.commands.onCommand.addListener(handleCommand);
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.enabled?.newValue === false) stopAll(false);
+  if ("enabled" in changes) syncBadge();
 });
+// アイコンのバッジはブラウザ再起動・拡張の再読み込みで消えるので、起動のたびに保存済みの状態から付け直す
+chrome.runtime.onStartup.addListener(syncBadge);
+chrome.runtime.onInstalled.addListener(syncBadge);
+syncBadge();
 
 async function handleCommand(command) {
   if (command === "stop-reading") stopAll(true);
   if (command === "toggle-reading") {
     const s = await loadSettings();
-    if (s.enabled) stopAll(true);
-    await chrome.storage.sync.set({ enabled: !s.enabled });
+    await setEnabled(!s.enabled);
     announce(s.enabled ? "読み上げオフ" : "読み上げオン", s);
   }
+}
+
+// OFFは保存を待たずに先に止める。保存の反映を待つ間に鳴り始めた分は、onChangedのstopAll(false)が止める
+async function setEnabled(enabled) {
+  if (!enabled) stopAll(true);
+  showBadge(Boolean(enabled));
+  await chrome.storage.sync.set({ enabled: Boolean(enabled) });
+}
+
+// OFFの間だけ拡張アイコンに赤い「OFF」を出す。ONなら消す
+const OFF_BADGE_COLOR = "#d93025";
+function showBadge(enabled) {
+  chrome.action.setBadgeText({ text: enabled ? "" : "OFF" });
+  if (enabled) return;
+  chrome.action.setBadgeBackgroundColor({ color: OFF_BADGE_COLOR });
+  // setBadgeTextColorはChrome 110から
+  chrome.action.setBadgeTextColor?.({ color: "#ffffff" });
+}
+
+async function syncBadge() {
+  showBadge((await loadSettings()).enabled !== false);
 }
 
 async function loadSettings() {
