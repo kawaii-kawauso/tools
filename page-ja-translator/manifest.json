@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Page JA Translator",
+  "version": "0.1.0",
+  "description": "海外サイトの画面の文言だけを日本語に置き換える。原文にいつでも戻せる",
+  "permissions": ["storage"],
+  "host_permissions": ["https://translate.googleapis.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["defaults.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html" },
+  "commands": {
+    "toggle-page": {
+      "suggested_key": { "default": "Alt+Shift+Y" },
+      "description": "このタブの翻訳と原文を切り替える"
+    }
+  }
+}
