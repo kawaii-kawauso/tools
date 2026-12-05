@@ -15,11 +15,13 @@ function showEngineFields() {
   for (const el of document.querySelectorAll(".bouyomi")) el.hidden = engine !== "bouyomi";
 }
 
-// ボタンの文字は「押すと何が起きるか」。いまOFFなら、押すと再開する
+// 上の帯は「いまどうなっているか」、ボタンの文字は「押すと何が起きるか」。いまOFFなら、押すと再開する
 function showEnabled(enabled) {
+  $("status").textContent = enabled ? "● 読み上げ中" : "■ 停止中（コメントは読みません）";
+  $("status").classList.toggle("on", enabled);
+  $("status").classList.toggle("off", !enabled);
   $("toggle").textContent = enabled ? "読み上げを止める" : "読み上げを再開する";
   $("toggle").classList.toggle("off", !enabled);
-  $("offNote").hidden = enabled;
   $("toggle").dataset.enabled = String(enabled);
   $("toggle").disabled = false;
 }

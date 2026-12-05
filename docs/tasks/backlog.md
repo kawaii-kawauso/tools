@@ -17,3 +17,4 @@
 - [x] #12 読み上げ先に棒読みちゃん（HTTP連携）を選べるようにする → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
 - [ ] #13 実際の棒読みちゃんで、ショートカットの停止（/Clear・/Skip）が効くか確かめる（人の確認が前提） → [twitch-chat-reader/background.js](../../twitch-chat-reader/background.js)
 - [x] #14 設定画面の「読み上げを止める」が今の1件を飛ばすだけで、次のコメントからまた読んでいたのを、押したらOFF・もう一度で再開するボタンに直す → [twitch-chat-reader/popup.js](../../twitch-chat-reader/popup.js)
+- [x] #15 ON/OFFがどちらか分かりにくいので、設定画面の一番上に状態の帯（読み上げ中=緑/停止中=赤）を出し、OFFの間だけ拡張アイコンに赤い「OFF」バッジを付ける → [twitch-chat-reader/popup.js](../../twitch-chat-reader/popup.js)
