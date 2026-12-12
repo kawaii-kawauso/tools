@@ -2,6 +2,13 @@
 
 ## 進行中
 
+### 画面の文言を日本語にする拡張
+- [x] #14 海外サイト（Cloudflare、GitHubなど）の画面の文言だけを日本語にするChrome拡張を作る → [page-ja-translator/README.md](../../page-ja-translator/README.md)
+- [x] #17 Fableのレビュー指摘を直す（ポップアップでサイト名が取れない、複製されたDOMが原文に戻らない、準備ボタン待ちで止めると訳せなくなる、エンジン切替で訳が混ざる、設定の保存漏れ、頻繁に変わる文字、コードエディタやトークンの除外） → [page-ja-translator/docs/logic.md](../../page-ja-translator/docs/logic.md)
+- [ ] #15 実機のChromeで、初回のモデルダウンロードが通り、実際に翻訳できることを確かめる（content scriptからAPIが見えることはテストで確認済み。人の確認が前提） → [page-ja-translator/content.js](../../page-ja-translator/content.js)
+- [ ] #16 実際のCloudflareダッシュボードとGitHubで、訳さない場所の過不足と、画面の崩れ（Reactのハイドレーション不一致、ページ側が文字で判定している所）がないことを確かめる（人の確認が前提）
+- [ ] #18 見えている所から先に訳す（IntersectionObserver）。実機の内蔵翻訳で、大きなページの所要時間を測ってから判断する → [page-ja-translator/content.js](../../page-ja-translator/content.js) → [page-ja-translator/defaults.js](../../page-ja-translator/defaults.js)
+
 ### Twitchコメント読み上げ拡張
 - [x] #1 Twitchの配信ページでコメントを読み上げるChrome拡張を作る → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
 - [ ] #2 実際の配信で、読み上げとゲーム・配信ソフトへの負荷を確かめる（人の確認が前提） → [twitch-chat-reader/README.md](../../twitch-chat-reader/README.md)
